@@ -16,6 +16,13 @@ def read_csv(file_path: str) -> pd.DataFrame:
     Returns:
     pd.DataFrame: Loaded data.
     """
+    try:
+        data = pd.read_csv(file_path)
+    except pd.errors.EmptyDataError as exc:
+        raise ValueError("The CSV file is empty.") from exc
+    
+    if data.empty:
+        raise ValueError("The CSV file is empty.")
 
     return data
 
@@ -32,6 +39,11 @@ def train_decision_tree(X: np.array, y: np.array, max_depth: int = None) -> Deci
     Returns:
     DecisionTreeClassifier: Trained Decision Tree model.
     """
+    X_arr = np.asarray(X)
+    y_arr = np.asarray(y)
+    
+    model = DecisionTreeClassifier(max_depth=max_depth)
+    model.fit(X_arr, y_arr)
 
     return model
 
@@ -47,6 +59,10 @@ def evaluate_model(y_true: np.array, y_pred: np.array) -> dict:
     Returns:
     dict: Evaluation metrics (accuracy, precision, recall, F1-score).
     """
+    accuracy = accuracy_score(y_true, y_pred)
+    precision = precision_score(y_true, y_pred, zero_division=0)
+    recall = recall_score(y_true, y_pred, zero_division=0)
+    f1 = f1_score(y_true, y_pred, zero_division=0)
 
     return {"Accuracy": accuracy, "Precision": precision, "Recall": recall, "F1-Score": f1}
 
@@ -60,15 +76,19 @@ def visualize_decision_boundary(X: np.array, y: np.array, model: DecisionTreeCla
     y (np.array): Target vector.
     model (DecisionTreeClassifier): Trained Decision Tree model.
     """
-    x_min, x_max = X[:, 0].min() - 1, X[:, 0].max() + 1
-    y_min, y_max = X[:, 1].min() - 1, X[:, 1].max() + 1
+    X_arr = np.asarray(X)
+    y_arr = np.asarray(y)
+    
+    x_min, x_max = X_arr[:, 0].min() - 1, X_arr[:, 0].max() + 1
+    y_min, y_max = X_arr[:, 1].min() - 1, X_arr[:, 1].max() + 1
     xx, yy = np.meshgrid(np.arange(x_min, x_max, 0.1), np.arange(y_min, y_max, 0.1))
 
-    Z = model.predict(np.c_[xx.ravel(), yy.ravel()])
+    grid_points = np.c_[xx.ravel(), yy.ravel()]
+    Z = model.predict(grid_points)
     Z = Z.reshape(xx.shape)
 
     plt.contourf(xx, yy, Z, alpha=0.8, cmap=plt.cm.Paired)
-    plt.scatter(X[:, 0], X[:, 1], c=y, edgecolor="k", cmap=plt.cm.Paired)
+    plt.scatter(X_arr[:, 0], X_arr[:, 1], c=y_arr, edgecolor="k", cmap=plt.cm.Paired)
     plt.xlabel("Feature1")
     plt.ylabel("Feature2")
     plt.title("Decision Tree Decision Boundary")
@@ -77,7 +97,7 @@ def visualize_decision_boundary(X: np.array, y: np.array, model: DecisionTreeCla
 
 if __name__ == "__main__":
     # Step 1: Generate synthetic dataset
-    file_path = "../data.csv"
+    file_path = "data.csv"
 
     # Step 2: Read the dataset
     data = read_csv(file_path)
