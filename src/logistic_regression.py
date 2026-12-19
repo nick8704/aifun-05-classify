@@ -47,7 +47,7 @@ def train_logistic_regression(X: np.array, y: np.array) -> LogisticRegression:
     return model
 
 
-def evaluate_model(y_true: np.array, y_pred: np.array) -> dict:
+def evaluate_model(y_true: np.array, y_pred: np.array, average: str = "weighted") -> dict:
     """
     Evaluates the model using various metrics.
 
@@ -59,9 +59,9 @@ def evaluate_model(y_true: np.array, y_pred: np.array) -> dict:
     dict: Evaluation metrics (accuracy, precision, recall, F1-score).
     """
     accuracy = accuracy_score(y_true, y_pred)
-    precision = precision_score(y_true, y_pred, zero_division=0)
-    recall = recall_score(y_true, y_pred, zero_division=0)
-    f1 = f1_score(y_true, y_pred, zero_division=0)
+    precision = precision_score(y_true, y_pred, average=average, zero_division=0)
+    recall = recall_score(y_true, y_pred, average=average, zero_division=0)
+    f1 = f1_score(y_true, y_pred, average=average, zero_division=0)
 
     return {"Accuracy": accuracy, "Precision": precision, "Recall": recall, "F1-Score": f1}
 
